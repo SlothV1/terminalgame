@@ -66,7 +66,7 @@ function mulberry32(a) {
 
 function dailySeed() {
     const d = new Date();
-    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return d.getFullYear() * 20000 + (d.getMonth() + 1) * 100 + d.getDate();
 }
 
 // Builds a puzzle by running writes backwards from a clean grid,
@@ -180,7 +180,7 @@ function runGameCommand(raw) {
         printBoard();
         printStatus();
     } else {
-        printLine("UNKNOWN COMMAND. TRY: write B2");
+        printLine("UNKNOWN COMMAND. TRY: write A1");
     }
 }
 
@@ -240,9 +240,8 @@ button.onclick = function () {
         document.getElementById(6).textContent = "\u00A0";
         document.getElementById(5).textContent = "To change background color, run '(color1, color2, color3).'";
         document.getElementById(4).textContent = "To begin, press Y.";
-        document.getElementById(3).textContent = "For a list of commands, run cmds";
-        document.getElementById(2).textContent = "Game: write B2 | undo | reset";
-        document.getElementById(1).textContent = phase === "intro" ? "Begin? Y/N" : "\u00A0";
+        document.getElementById(3).textContent = "Game: write letter(A-D) + number(1-4) | undo | reset";
+        document.getElementById(2).textContent = phase === "intro" ? "Begin? Y/N" : "\u00A0";
     }
 
     if (iscommand === false) {
