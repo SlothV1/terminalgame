@@ -134,17 +134,36 @@ const letters = ["A", "B", "C", "D"];
 const GLYPHS = ["■", "▲", "●"];
 
 
-function updateCell(row, col) {
-    const table = document.querySelector("table");
+// function updateCell(row, col) {
+//     const table = document.querySelector("table");
 
+//     const cell = table.rows[row + 1].cells[col + 1];
+
+//     if (cell) {
+//         const value = grid[row][col];
+
+//         cell.innerHTML =
+//             `[<span class="blk blk${value}">${GLYPHS[value]}</span>]`;
+//     }
+// }
+
+function updateCell(row, col, animate = false) {
+    const table = document.querySelector("table");
     const cell = table.rows[row + 1].cells[col + 1];
 
     if (cell) {
         const value = grid[row][col];
+        const flip = animate ? " flip" : "";
 
         cell.innerHTML =
-            `[<span class="blk blk${value}">${GLYPHS[value]}</span>]`;
+            `[<span class="blk blk${value}${flip}">${GLYPHS[value]}</span>]`;
     }
+}
+
+function changeCell(row, col) {
+    grid[row][col] = (grid[row][col] + 1) % 3;
+
+    updateCell(row, col, true);
 }
 
 function updateTable() {
@@ -156,11 +175,11 @@ function updateTable() {
 }
 
 
-function changeCell(row, col) {
-    grid[row][col] = (grid[row][col] + 1) % 3;
+// function changeCell(row, col) {
+//     grid[row][col] = (grid[row][col] + 1) % 3;
 
-    updateCell(row, col);
-}
+//     updateCell(row, col);
+// }
 
 function checkifsolved(){
     let check = 0;

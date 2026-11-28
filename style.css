@@ -1,306 +1,211 @@
-
 :root {
     --bg-color-red: 28;
     --bg-color-green: 34;
     --bg-color-blue: 27;
 
-    /* Your original terminal colors. */
     --term-green: #5ecf8a;
     --term-glow-1: rgba(94, 207, 138, 0.35);
     --term-glow-2: rgba(94, 207, 138, 0.15);
+
+    /* ---- Scaling: change these and everything follows ---- */
+    --fs: clamp(1rem, 0.5rem + 0.7vw, 1.4rem);   /* 16px on phones, ~22px on big screens */
+    --fs-table: calc(var(--fs) * 1.15);
+    --lh: 1.9;                                    /* console line height */
+    --gutter: clamp(16px, 4vw, 64px);             /* side padding */
+    --ad-gutter: 0px;                             /* later: reserve space for side ads, e.g. 180px */
 }
 
-/* Shared styling for all glyphs */
+/* ---------- Glyph colors (unchanged) ---------- */
+.blk { font-weight: 700; }
+.blk0 { color: #5ecf8a; text-shadow: 0 0 1px rgba(94, 207, 138, 0.35), 0 0 8px rgba(94, 207, 138, 0.15); }
+.blk1 { color: #e0a458; text-shadow: 0 0 1px rgba(224, 164, 88, 0.35), 0 0 8px rgba(224, 164, 88, 0.15); }
+.blk2 { color: #d9645a; text-shadow: 0 0 1px rgba(217, 100, 90, 0.35), 0 0 8px rgba(217, 100, 90, 0.15); }
+
+
+/*------------------Animation ------------------*/
 .blk {
-    font-weight: 700;
-  }
-  
-  /* 0 = clean */
-  .blk0 {
-    color: #5ecf8a;
-    text-shadow: 0 0 1px rgba(94, 207, 138, 0.35), 0 0 8px rgba(94, 207, 138, 0.15);
-  }
-  
-  /* 1 = corrupted (amber) */
-  .blk1 {
-    color: #e0a458;
-    text-shadow: 0 0 1px rgba(224, 164, 88, 0.35), 0 0 8px rgba(224, 164, 88, 0.15);
-  }
-  
-  /* 2 = critical (red) */
-  .blk2 {
-    color: #d9645a;
-    text-shadow: 0 0 1px rgba(217, 100, 90, 0.35), 0 0 8px rgba(217, 100, 90, 0.15);
-  }
-
-/* ---------- Basic page setup ---------- */
-
-* {
-    box-sizing: border-box;
+    display: inline-block;   /* transforms don't work on plain inline text */
 }
 
-html,
-body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-
+.flip {
+    animation: flip 0.25s ease-out;
 }
 
+@keyframes flip {
+    from { transform: perspective(200px) rotateX(-90deg); opacity: 0.3; }
+    to   { transform: perspective(200px) rotateX(0deg);   opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flip { animation: none; }
+}
+
+/* ---------- Page setup ---------- */
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
 body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;               /* page can now scroll vertically on short screens */
     font-family: "IBM Plex Mono", "Google Sans Code", Helvetica, sans-serif;
-
-    overflow: hidden;
-
-    background-color: rgb(
-        var(--bg-color-red),
-        var(--bg-color-green),
-        var(--bg-color-blue)
-    );
+    background-color: rgb(var(--bg-color-red), var(--bg-color-green), var(--bg-color-blue));
 }
 
-
-/* ---------- Main layout ---------- */
-
-/*
-    Two columns:
-    console text | table
-
-    The table takes 42% of the available width.
-    The console uses the remaining space.
-*/
+/* ---------- Layout ----------
+   Wide screens:   console | board
+                   prompt  | board
+                   footer
+   Phones:         board / console / prompt / footer, in one column */
 .game_area {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1fr)
-        minmax(360px, 42%);
-
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+        "console panel"
+        "prompt  panel"
+        "footer  footer";
+    column-gap: clamp(24px, 5vw, 96px);
+    row-gap: clamp(12px, 2vh, 28px);
     align-items: start;
 
-    width: 100%;
-    height: 100vh;
-
-    margin-top: 15vh;
-    padding-right: 15vw;
+    width: min(100%, 1400px);
+    margin-inline: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(24px, 12vh, 140px) calc(var(--gutter) + var(--ad-gutter)) clamp(12px, 2vh, 24px);
 
     position: relative;
     z-index: 5;
 }
 
-
 /* ---------- Terminal text ---------- */
-
 .text {
-    font-size: clamp(16px, 1.85vw, 28px);
-
+    font-size: var(--fs);
     font-weight: 500;
     letter-spacing: 0.02em;
-
     color: var(--term-green);
-
-    text-shadow:
-        0 0 1px var(--term-glow-1),
-        0 0 8px var(--term-glow-2);
+    text-shadow: 0 0 1px var(--term-glow-1), 0 0 8px var(--term-glow-2);
 }
 
-
-.privacy {
-    
-    font-size: smaller !important;
-    position: relative;
-    z-index: 1000;
-
-    overflow-y: auto;
-    overflow-x: hidden;
-
-    max-height: 90vh;
-    padding: 40px 20px;
-    box-sizing: border-box;
-    justify-content: flex-start;
-    color: var(--term-green);
-
-    text-shadow:
-        0 0 1px var(--term-glow-1),
-        0 0 8px var(--term-glow-2);
-
-}
-.privacy h1 {
-    margin-bottom: 25px;
-}
-
-.privacy h2 {
-    margin-top: 35px;
-    margin-bottom: 15px;
-}
-
-.privacy h3 {
-    margin-bottom: 25px;
-    font-weight: normal;
-}
-
-
-/*
-    The text occupies the left column.
-    No large margins or absolute positioning are needed.
-*/
+/* ---------- Console (9 lines, newest at the bottom) ---------- */
 .box {
-    position: relative;
-    font-size: medium !important;
-    width: 80%;
+    grid-area: console;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     min-width: 0;
-
-    margin-left: 10vw;
-    padding-top: 2vh;
-
-    overflow-wrap: anywhere;
+    min-height: calc(9 * var(--lh) * 1em);
+    margin: 0;
+    padding: 0;
 }
 
-
-/* Spacing between terminal lines. */
 .text_line {
     font: inherit;
-
-    line-height: 1.9;
-
+    line-height: var(--lh);
+    min-height: calc(var(--lh) * 1em);
     margin: 0;
-    min-height: 1.9em;
-
     overflow-wrap: anywhere;
 }
 
-
-/* ---------- Memory table ---------- */
-
-/*
-    The table sits in the right column.
-    Fixed layout gives each column consistent width.
-*/
+/* ---------- Board ----------
+   The table markup is kept (the JS reads table.rows / cells), but it is laid out
+   as a 5-column grid so the WRITES and PAR rows can span the full width without
+   stretching the board's first column. */
 .table {
-    margin-top: 10vh;
-    position: sticky;
-    border-collapse: collapse;
+    grid-area: panel;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    width: max-content;
+    max-width: 100%;
+    justify-self: center;
+    margin: 0;
+    font-size: var(--fs-table);
+    line-height: 1.5;
     text-align: center;
-    width: max-content;     /* Stops the grid from stretching the table */
-    justify-self: center; /* Keeps it centered in the 42% grid track (or use 'start') */
-  
-  .table td,
-  .table th {
-    padding: 5px;             /* Removes default browser cell spacing */
-        
-  }}
-.writes{
-    position:absolute;
-    justify-content: center;
-    }
-.par{
-    position: absolute;
-    margin-top:10vh;
-    justify-content: center;
-    }
+}
 
+.table thead,
+.table tbody,
+.table tr { display: contents; }
 
+.table th,
+.table td { padding: 0.25em 0.4em; }
 
+.table .writes,
+.table .par {
+    grid-column: 1 / -1;
+    padding-inline: 0.4em;
+    font-size: var(--fs);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table .writes { margin-top: 0.9em; }
+.table .par { padding-top: 0; }
 
 /* ---------- Command input ---------- */
-
-/*
-    Input is anchored near the bottom of the console column.
-    The right offset keeps it from reaching underneath the table.
-*/
 .input_container {
-    position: absolute;
-    margin-bottom: 30vh;
-    margin-left: 15vw;
-    bottom: 8vh;
-
+    grid-area: prompt;
     display: flex;
     align-items: center;
-
     min-width: 0;
-
     font-weight: 500;
 }
 
-
-/* Prompt arrow. */
 .arrow {
     flex: 0 0 auto;
-
-    margin-right: 8px;
-
+    margin-right: 0.5em;
     color: var(--term-green);
-
-    font-size: clamp(16px, 1.85vw, 28px);
+    font-size: var(--fs);
     font-weight: 400;
-
-    text-shadow:
-        0 0 1px var(--term-glow-1),
-        0 0 8px var(--term-glow-2);
-}
-.bigtext{
-    font-size: xx-large !important;
-    z-index: 5 !important;
-    justify-content: center;
+    text-shadow: 0 0 1px var(--term-glow-1), 0 0 8px var(--term-glow-2);
 }
 
-
-/* Input field. */
 .input {
     flex: 1;
     min-width: 0;
     padding: 0;
-    font-size: medium !important;
-
     outline: 0;
     border: none;
+    background-color: transparent;
 
     font-family: "IBM Plex Mono", "Google Sans Code", Helvetica, sans-serif;
-    font-size: clamp(16px, 1.85vw, 28px);
+    font-size: var(--fs);             /* never below 16px, so iOS won't zoom on focus */
     font-weight: 400;
-
     letter-spacing: 0.02em;
-
-    background-color: transparent;
 
     color: var(--term-green);
     caret-color: var(--term-green);
-
-    text-shadow:
-        0 0 1px var(--term-glow-1),
-        0 0 8px var(--term-glow-2);
     caret-shape: block;
+    text-shadow: 0 0 1px var(--term-glow-1), 0 0 8px var(--term-glow-2);
 }
 
-
-
-/* ---------- Hidden button ---------- */
-
-.hidden_element {
-    display: none;
+/* ---------- Footer link ---------- */
+.disclaimers {
+    grid-area: footer;
+    align-self: end;
+    justify-self: start;
+    padding: 0.75em 0;
+    font-size: clamp(0.7rem, 0.6rem + 0.25vw, 0.85rem);
 }
 
-
-/* ---------- Prevent text selection ---------- */
+/* ---------- Hidden button / no select ---------- */
+.hidden_element { display: none; }
 
 .no-select {
     -webkit-user-select: none;
     user-select: none;
 }
 
-
-/* ---------- Scanlines and vignette ---------- */
-
+/* ---------- Scanlines and vignette (unchanged) ---------- */
 body::after {
     content: "";
-
     position: fixed;
     inset: 0;
-
     pointer-events: none;
-
     box-shadow: inset 0 0 150px 25px rgba(0, 0, 0, 0.55);
-
     background: repeating-linear-gradient(
         to bottom,
         transparent 0,
@@ -308,68 +213,52 @@ body::after {
         rgba(0, 0, 0, 0.10) 2px,
         rgba(0, 0, 0, 0.10) 4px
     );
-
     z-index: 2;
 }
-.disclaimers{
-    top:90%;
-    padding: 15px;
-    position: sticky;
-    overflow:auto;
-    font-size: xx-small !important;
+
+/* ---------- Privacy page ---------- */
+.privacy {
+    position: relative;
+    z-index: 5;
+    width: min(100% - 2 * var(--gutter), 70ch);
+    margin: 0 auto;
+    padding: clamp(24px, 6vh, 64px) 0;
+    line-height: 1.6;
+    color: var(--term-green);
+    text-shadow: 0 0 1px var(--term-glow-1), 0 0 8px var(--term-glow-2);
 }
 
+.privacy h1 { margin: 0 0 1.5rem; font-size: clamp(1.5rem, 1rem + 2vw, 2.4rem); }
+.privacy h2 { margin: 2rem 0 0.75rem; font-size: clamp(1.1rem, 1rem + 0.6vw, 1.5rem); }
+.privacy h3 { margin: 0 0 1.5rem; font-size: clamp(0.9rem, 0.8rem + 0.3vw, 1.1rem); font-weight: normal; }
 
-@media (max-width: 850px) {
-    .disclaimers{
-        overflow:auto;
-    }
-    
-
-    body {
-        overflow: auto;
-    }
+/* ---------- Phones and narrow windows ---------- */
+@media (max-width: 720px) {
+    :root { --lh: 1.6; }
 
     .game_area {
         grid-template-columns: minmax(0, 1fr);
-
-        gap: 30px;
-
-        height: auto;
-        min-height: 100vh;
-        margin-right: 20vw;
-
-        padding: 24px;
+        grid-template-rows: auto auto auto 1fr;
+        grid-template-areas:
+            "panel"
+            "console"
+            "prompt"
+            "footer";
+        row-gap: 16px;
+        padding-top: 20px;
     }
 
-    .box {
-        padding-top: 0;
-    }
-
-    .table {
-        position: static;
-        border-collapse: collapse;
-        text-align: center;
-        width: max-content;     /* Shrinks table to fit content */
-        justify-self: center;   /* Aligns table within the 42% grid column (use 'start' or 'end' if preferred) */
-    }
-      
-
+    /* Keep the prompt visible while scrolling */
     .input_container {
         position: sticky;
-
-        left: 0;
-        right: 0;
-
-        bottom: 12px;
-
-        margin-top: 20px;
+        bottom: 0;
         padding: 10px 0;
-
-        background-color: rgb(
-            var(--bg-color-red),
-            var(--bg-color-green),
-            var(--bg-color-blue)
-        );
+        background-color: rgb(var(--bg-color-red), var(--bg-color-green), var(--bg-color-blue));
     }
+}
+
+/* ---------- Short landscape screens ---------- */
+@media (max-height: 520px) and (min-width: 721px) {
+    :root { --lh: 1.5; }
+    .game_area { padding-top: 16px; }
 }
