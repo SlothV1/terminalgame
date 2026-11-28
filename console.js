@@ -243,6 +243,15 @@ function runcommand(raw) {
     }
 }
 
+function change_bg_color(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(Number(v))));
+    const root = document.documentElement;
+
+    root.style.setProperty("--bg-color-red", clamp(r));
+    root.style.setProperty("--bg-color-green", clamp(g));
+    root.style.setProperty("--bg-color-blue", clamp(b));
+}
+
 button.onclick = function() {
     let barrier = "-----------------------------------"
     //last_input = input.value;
