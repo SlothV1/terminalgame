@@ -1,49 +1,99 @@
+
 <!DOCTYPE html>
-<html lang="sp">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="styleclaude.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Console</title>
+
+    <link rel="stylesheet" href="style.css">
+
     <link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&family=Google+Sans+Code:ital,wght,MONO@0,300..800,1;1,300..800,1&family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    <div class="color_menu_container no-select">
-        <button id="color_menu_button" class="button">Open Background Color Menu</button>
-            <div  id="color_menu" class="color_menu">
-                <!--color menu buttons-->
-                <button id="style_button_1" class="button">Default</button>
-                <button id="style_button_2" class="button">Deep Blue</button>
-                <button id="style_button_3" class="button">Pink</button>
-                <button id="custom_color_button" class="button">Custom Color</button>
-                <div class="color_chooser_menu">
-                    <input id="bg color" class="input_box">
-                    <input id="bg1 color" class="input_box">
-                    <input id="bg2 color" class="input_box">
-                    <button id="color_confirmation" class="button">Confirm</button>
-                </div>
-            </div>
-    </div> 
 
-    <div class="text box no-select">
-        <h1 id="9" class="text text_line">&nbsp;</h1>
-        <h1 id="8" class="text text_line">&nbsp;</h1>
-        <h1 id="7" class="text text_line">&nbsp;</h1>
-        <h1 id="6" class="text text_line">&nbsp;</h1>
-        <h1 id="5" class="text text_line">&nbsp;</h1>
-        <h1 id="4" class="text text_line">&nbsp;</h1>
-        <h1 id="3" class="text text_line">&nbsp;</h1>
-        <h1 id="2" class="text text_line">&nbsp;</h1>
-        <h1 id="1" class="text text_line">&nbsp;</h1>
-    </div>
-    
-    <div class="input_container no-select">
-        <span class="arrow no-select">&gt;</span>
-        <input id="input" class="input no-select" type="text" spellcheck="false" autocapitalize="false">
-        <button id="button" class="hidden_element"></button>
-    </div>
+    <main class="game_area">
 
-    <script src="consoleclaude.js"></script>
-    <script src="backend.js"></script>
+        <div class="text box no-select">
+            <h1 id="9" class="text text_line">&nbsp;</h1>
+            <h1 id="8" class="text text_line">&nbsp;</h1>
+            <h1 id="7" class="text text_line">&nbsp;</h1>
+            <h1 id="6" class="text text_line">&nbsp;</h1>
+            <h1 id="5" class="text text_line">&nbsp;</h1>
+            <h1 id="4" class="text text_line">&nbsp;</h1>
+            <h1 id="3" class="text text_line">&nbsp;</h1>
+            <h1 id="2" class="text text_line">&nbsp;</h1>
+            <h1 id="1" class="text text_line">&nbsp;</h1>
+        </div>
+
+        <table class="no-select text table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                    <th>D</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td id="A1">[]</td>
+                    <td id="A2">[]</td>
+                    <td id="A3">[]</td>
+                    <td id="A4">[]</td>
+                </tr>
+
+                <tr>
+                    <td>2</td>
+                    <td id="B1">[]</td>
+                    <td id="B2">[]</td>
+                    <td id="B3">[]</td>
+                    <td id="B4">[]</td>
+                </tr>
+
+                <tr>
+                    <td>3</td>
+                    <td id="C1">[]</td>
+                    <td id="C2">[]</td>
+                    <td id="C3">[]</td>
+                    <td id="C4">[]</td>
+                </tr>
+
+                <tr>
+                    <td>4</td>
+                    <td id="D1">[]</td>
+                    <td id="D2">[]</td>
+                    <td id="D3">[]</td>
+                    <td id="D4">[]</td>
+                </tr>
+
+                <tr>
+                    <td id="writes" class="text no-select writes">WRITES:</td>
+                </tr>
+                <tr>
+                    <td id="pae" class="text no-select par">PAR: 6</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="input_container no-select">
+            <span class="arrow no-select">&gt;</span>
+
+            <input id="input" class="input no-select" type="text" spellcheck="false" autocapitalize="false">
+            <button id="button" class="hidden_element"></button>
+        </div>
+
+        <a id="privacy" class="text no-select disclaimers" href="privacy.html">PRIVACY POLICY</a>
+
+
+    </main>
+
+    <script src="console.js"></script>
+
 </body>
 </html>
