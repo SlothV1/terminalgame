@@ -105,6 +105,41 @@ body {
 }
 
 
+.privacy {
+    
+    font-size: smaller !important;
+    position: relative;
+    z-index: 1000;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    max-height: 90vh;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    color: var(--term-green);
+
+    text-shadow:
+        0 0 1px var(--term-glow-1),
+        0 0 8px var(--term-glow-2);
+
+}
+.privacy h1 {
+    margin-bottom: 25px;
+}
+
+.privacy h2 {
+    margin-top: 35px;
+    margin-bottom: 15px;
+}
+
+.privacy h3 {
+    margin-bottom: 25px;
+    font-weight: normal;
+}
+
+
 /*
     The text occupies the left column.
     No large margins or absolute positioning are needed.
