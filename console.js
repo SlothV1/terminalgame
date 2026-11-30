@@ -94,7 +94,6 @@ input.addEventListener("keydown", function(e) {
     }
 
     if (e.key === "ArrowUp") {
-        //input.value = last_input;
         if (texthistory[0] ){
             input.value = texthistory.pop();
         } else {return;}
@@ -180,6 +179,9 @@ function gamecommand(arg) {
     const match = arg.match(/^([A-D])([1-4])$/);
 
     if (!match) {
+        writes-=1;
+        let writecount = document.getElementById("writes");
+        writecount.textContent = "WRITES: " +writes;
         printLine("INVALID COORDINATE. TRY A1-D4.");
         return;
     }
@@ -253,8 +255,7 @@ function change_bg_color(r, g, b) {
 }
 
 button.onclick = function() {
-    let barrier = "-----------------------------------"
-    //last_input = input.value;
+    let barrier = "-----------------------------------";
     texthistory.push(input.value);
 
     const raw = input.value.trim();
@@ -290,15 +291,14 @@ button.onclick = function() {
         iscommand = true;
         handled = true;
 
-        document.getElementById(9).textContent = "\u00A0";
-        document.getElementById(8).textContent = "help";
-        document.getElementById(7).textContent = barrier
-        document.getElementById(6).textContent = "\u00A0";
-        document.getElementById(5).textContent = "TO CHANGE BACKGROUND COLOR, RUN: '(R, G, B).'";
-        document.getElementById(4).textContent = "TO BEGIN, PRESS Y";
-        document.getElementById(3).textContent = "FOR A LIST OF EXTENSIVE COMMANDS, RUN CMDS";
-        document.getElementById(2).textContent = "\u00A0";
-        document.getElementById(1).textContent = "\u00A0";
+        printLine(raw);
+        printLine(barrier);
+        printLine("WHEN YOU WRITE TO A COORDINATE, EVERYTHING AROUND IT IN A PLUS SIGN CYCLES TOO.");
+        printLine("GREEN>YELLOW>RED>GREEN");
+        printLine("");
+        printLine("TO CHANGE BACKGROUND COLOR, RUN: '(R, G, B).'");
+        printLine("TO BEGIN, PRESS Y");
+        printLine("FOR A LIST OF EXTENSIVE COMMANDS, RUN CMDS");
     }
 
     if (raw.toLowerCase() === "y"){
@@ -307,9 +307,10 @@ button.onclick = function() {
         phase = 2;
         handled = true;
         printLine(raw);
-        printLine(barrier)
-        printLine("MEMORY CORRUPTED. RETURN ALL SYMBOLS TO GREEN TO FIX IT.")
+        printLine(barrier);
+        printLine("MEMORY CORRUPTED. RETURN ALL SYMBOLS TO GREEN TO FIX IT.");
         printLine("");
+        printLine("WHEN YOU WRITE TO A COORDINATE, EVERYTHING AROUND IT IN A PLUS SIGN CHANGES TOO.");
         printLine("GREEN>YELLOW>RED>GREEN");
         printLine("");
         printLine("GAME STARTED, TRY: WRITE A1");
@@ -323,13 +324,13 @@ button.onclick = function() {
         iscommand =true;
         handled=true;
         printLine(raw);
-        printLine(barrier)
+        printLine(barrier);
         printLine("ONCE THE GAME BEGINS, YOU WILL BE ABLE TO RUN:");
         printLine("");
         printLine("WRITE A1-D4 TO WRITE TO A COORDINATE.");
         printLine("RESET TO RESET THE BOARD AND YOUR MOVE | UNDO TO UNDO .");
-        printLine(barrier)
-        printLine("(R, G, B) TO CHANGE BACKGROUND COLOR | HELP FOR HELP | CMDS FOR THIS PAGE.")
+        printLine(barrier);
+        printLine("(R, G, B) TO CHANGE BACKGROUND COLOR | HELP FOR HELP | CMDS FOR THIS PAGE.");
         printLine("BEGIN? Y/N");
     }
 
@@ -347,5 +348,3 @@ button.onclick = function() {
     input.value = "";
     iscommand = false;
 };
-
-

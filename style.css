@@ -28,7 +28,7 @@
 }
 
 .flip {
-    animation: flip 0.25s ease-out;
+    animation: flip 0.7s ease-out;
 }
 
 @keyframes flip {
