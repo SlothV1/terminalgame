@@ -1,30 +1,13 @@
 
 let input = document.getElementById("input");
 let button = document.getElementById("button");
-let details = navigator.userAgent;
-let test=/andriod|iphone|kindle|ipad/i;
-let isMobileDevice = test.test(details);
-let istouch = false;
-
-if(isMobileDevice){
-    //document.getElementById("notonmobile").style.visibility = "hidden";
-    //istouch = true;
-}
 
 let iscommand = false;
 let phase = 1;
 let writes = 0;
 
-let moveHistory = [];     
-let texthistory = [];     
-let historyPos = 0;
-
-let startTime = null;     
-let finalMs = null;        
-let timerId = null;
-let parValue = 6;
-let todaysCode = "";
-let puzzleDate = "";
+let history = [];
+let texthistory =[];
 
 const grid = [
     [0, 0, 0, 0],
@@ -56,9 +39,8 @@ function mulberry32(seed) {
       const digit = Math.floor(rand() * 4); 
       result += digit;
     }
-    console.log(result);
+  
     return result;
-
   }
 
 
@@ -73,6 +55,8 @@ function mulberry32(seed) {
 
     result = String(result).padStart(12, "0");
 
+
+    console.log(result);
     for (let i = 0; i < result.length; i+=2) {
         const digit = Number(result[i]);
         const digit2 = Number(result[i+1])
@@ -110,16 +94,9 @@ input.addEventListener("keydown", function(e) {
     }
 
     if (e.key === "ArrowUp") {
-        e.preventDefault();
-        if (texthistory.length === 0) return;
-        historyPos = Math.max(0, historyPos - 1);
-        input.value = texthistory[historyPos];
-    }
-
-    if (e.key === "ArrowDown") {
-        e.preventDefault();
-        historyPos = Math.min(texthistory.length, historyPos + 1);
-        input.value = texthistory[historyPos] || "";
+        if (texthistory[0] ){
+            input.value = texthistory.pop();
+        } else {return;}
     }
 });
 
@@ -168,8 +145,8 @@ function updateCell(row, col, animate = false) {
     }
 }
 
-function changeCell(row, col, times = 1) {
-    grid[row][col] = (grid[row][col] + times) % 3;
+function changeCell(row, col) {
+    grid[row][col] = (grid[row][col] + 1) % 3;
 
     updateCell(row, col, true);
 }
@@ -182,230 +159,89 @@ function updateTable() {
     }
 }
 
-// ---------- helpers ----------
-const pad2 = n => String(n).padStart(2, "0");
-
-function isSolved() {
-    return grid.every(row => row.every(v => v === 0));
-}
-
-function parseCoord(text) {
-    const match = String(text).match(/^([A-D])([1-4])$/);
-    return match ? { col: letters.indexOf(match[1]), row: Number(match[2]) - 1 } : null;
-}
-
-// Cycles the clicked cell and its plus-shaped neighbors `times` times
-function applyWrite(row, col, times = 1) {
-    const pattern = [
-        [row, col],
-        [row, col - 1],
-        [row, col + 1],
-        [row - 1, col],
-        [row + 1, col]
-    ];
-
-    for (const [r, c] of pattern) {
-        if (r >= 0 && r < 4 && c >= 0 && c < 4) {
-            changeCell(r, c, times);
-        }
-    }
-}
-
-// ---------- par ----------
-// These two vectors are the "do nothing" combinations of writes for a 4x4 plus
-// pattern mod 3, so each puzzle has exactly 9 solutions. The shortest is par.
-// Recompute them if you change the grid size or the write pattern.
-const KERNEL = [
-    [0,1,2,0, 2,0,0,1, 1,0,0,2, 0,2,1,0],
-    [1,0,0,2, 2,2,1,1, 1,1,2,2, 2,0,0,1],
-];
-
-function minWrites(code) {
-    code = String(code).padStart(12, "0");
-    const x = new Array(16).fill(0);              // times each cell was scrambled
-    for (let i = 0; i < code.length; i += 2) {
-        x[Number(code[i + 1]) * 4 + Number(code[i])]++;   // row * 4 + col
-    }
-
-    let best = Infinity;
-    for (let a = 0; a < 3; a++) {
-        for (let b = 0; b < 3; b++) {
-            let total = 0;
-            for (let i = 0; i < 16; i++) {
-                total += (x[i] + a * KERNEL[0][i] + b * KERNEL[1][i]) % 3;
+function checkifsolved(){
+    let check = 0;
+    for (i=0; i<4; i++){
+        for (h=0; h<4; h++){
+                check+=grid[i][h];
+                if(i==3 && h==3 && check ==0){
+                    phase = 3;
+                    printLine("MEMORY REPAIRED.");
+                    printLine(`WRITES: ${writes}`);
+                    printLine("PAR: 6")
+                }
             }
-            best = Math.min(best, total);
         }
     }
-    return best;
-}
 
-// ---------- timer ----------
-function formatTime(ms) {
-    const total = Math.floor(ms / 1000);
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = total % 60;
-    return (h ? h + ":" : "") + pad2(m) + ":" + pad2(s);
-}
 
-function elapsedMs() {
-    if (startTime === null) return 0;
-    return finalMs !== null ? finalMs : Date.now() - startTime;
-}
+function gamecommand(arg) {
+    const match = arg.match(/^([A-D])([1-4])$/);
 
-function updateTimeDisplay() {
-    timeCell.textContent = "TIME: " + formatTime(elapsedMs());
-}
-
-// Adds a TIME row under PAR without touching the HTML
-const parRow = document.getElementById("pae").parentElement;
-const timeRow = parRow.cloneNode(true);
-const timeCell = timeRow.firstElementChild;
-timeCell.id = "time";
-parRow.after(timeRow);
-
-function updateStats() {
-    document.getElementById("writes").textContent = "WRITES: " + writes;
-    document.getElementById("pae").textContent = "PAR: " + parValue;
-    updateTimeDisplay();
-}
-
-// Before the game starts, show dashes instead of the old hard-coded PAR: 6
-document.getElementById("writes").textContent = "WRITES: --";
-document.getElementById("pae").textContent = "PAR: --";
-timeCell.textContent = "TIME: --:--";
-
-// ---------- game flow ----------
-function dateLabel(date = new Date()) {
-    return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
-}
-
-function startGame() {
-    todaysCode = getDailyCode();
-    puzzleDate = dateLabel();
-    dailyscramble(todaysCode);
-
-    parValue = minWrites(todaysCode);
-    writes = 0;
-    moveHistory = [];
-    startTime = Date.now();
-    finalMs = null;
-    phase = 2;
-
-    clearInterval(timerId);
-    timerId = setInterval(updateTimeDisplay, 250);
-    updateStats();
-}
-
-// Returns false if the coordinate is invalid, so nothing is counted
-function doWrite(coord) {
-    const pos = parseCoord(coord);
-    if (!pos) return false;
-
-    applyWrite(pos.row, pos.col, 1);
-    moveHistory.push(coord);
-    writes++;
-    updateStats();
-
-    if (isSolved()) win();
-    return true;
-}
-
-function undo() {
-    const last = moveHistory.pop();
-    if (!last) {
-        printLine("NOTHING TO UNDO.");
+    if (!match) {
+        writes-=1;
+        let writecount = document.getElementById("writes");
+        writecount.textContent = "WRITES: " +writes;
+        printLine("INVALID COORDINATE. TRY A1-D4.");
         return;
     }
+    const col = letters.indexOf(match[1]);
+    const row = Number(match[2]) - 1;
 
-    const pos = parseCoord(last);
-    applyWrite(pos.row, pos.col, 2);   // 2 more cycles = 3 total = back where it was
-    writes = Math.max(0, writes - 1);
-    updateStats();
-}
+    const pattern = [
+        [row, col],        
+        [row, col - 1],    
+        [row, col + 1],     
+        [row - 1, col],     
+        [row + 1, col]      
+    ];
 
-function resetBoard() {
-    dailyscramble(todaysCode);   // the timer keeps running, since it measures time since Y
-    writes = 0;
-    moveHistory = [];
-    updateStats();
-}
-
-function win() {
-    phase = 3;
-    finalMs = Date.now() - startTime;
-    clearInterval(timerId);
-    updateTimeDisplay();
-
-    printLine("MEMORY REPAIRED.");
-    printLine(`WRITES: ${writes}  PAR: ${parValue}`);
-    printLine(`TIME: ${formatTime(finalMs)}`);
-    printLine('RUN "copy" TO COPY YOUR RESULT.');
-}
-
-// ---------- sharing ----------
-function resultText() {
-    return [
-        `TERMINALGAME ${puzzleDate}`,
-        `WRITES: ${writes} / PAR: ${parValue}`,
-        `TIME: ${formatTime(finalMs)}`,
-        location.host
-    ].filter(Boolean).join("\n");
-}
-
-function copyResult() {
-    const text = resultText();
-    const done = () => printLine("RESULT COPIED. PASTE IT ANYWHERE.");
-
-    const fallback = () => {
-        const box = document.createElement("textarea");
-        box.value = text;
-        box.style.position = "fixed";
-        box.style.opacity = "0";
-        document.body.appendChild(box);
-        box.select();
-
-        let ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) {}
-        box.remove();
-        input.focus();
-
-        if (ok) done();
-        else printLine("COPY FAILED. YOUR BROWSER BLOCKED IT.");
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-    } else {
-        fallback();
+    for (const [cellRow, cellCol] of pattern) {
+        if (
+            cellRow >= 0 && cellRow < 4 &&
+            cellCol >= 0 && cellCol < 4
+        ) {
+            changeCell(cellRow, cellCol);
+        }
     }
+    checkifsolved();
 }
 
 updateTable();
 
 function runcommand(raw) {
-    const parts = raw.trim().toLowerCase().split(/\s+/);
-    const cmd = parts[0];
-    const arg = (parts[1] || "").toUpperCase();
+    if (phase>1){
+        const parts = raw.trim().toUpperCase().split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = parts[1] || "";
 
-    if (phase === 3) {
-        if (cmd === "copy") copyResult();
-        else printLine('PUZZLE COMPLETE. RUN "copy" TO SHARE YOUR RESULT.');
-        return;
+        if (cmd === "write") {
+            writes +=1;
+            let writecount = document.getElementById("writes");
+            writecount.textContent = "WRITES: " +writes;
+            history.push(arg);
+            gamecommand(arg);
+        }
+
+        if (cmd === "undo") {
+            writes -=1;
+            if (writes<0){
+                writes=0;
+            }
+            let writecount = document.getElementById("writes");
+            writecount.textContent = "WRITES: " +writes;
+            let lastinstruction = history.pop();
+            gamecommand(lastinstruction);
+            gamecommand(lastinstruction);
+            return;
+        }
+
+        if (cmd === "reset") {
+        writes = 0;
+        let writecount = document.getElementById("writes");
+        writecount.textContent = "WRITES: " +writes;
+        dailyscramble(getDailyCode());
     }
-
-    if (cmd === "write") {
-        if (!doWrite(arg)) printLine("INVALID COORDINATE. TRY: WRITE A1 (A-D, 1-4).");
-    } else if (cmd === "undo") {
-        undo();
-    } else if (cmd === "reset") {
-        resetBoard();
-        printLine("BOARD RESET.");
-    } else if (cmd === "copy") {
-        printLine("NOTHING TO COPY YET. SOLVE THE PUZZLE FIRST.");
-    } else {
-        printLine('UNKNOWN COMMAND. RUN "help" FOR HELP.');
     }
 }
 
@@ -420,6 +256,7 @@ function change_bg_color(r, g, b) {
 
 button.onclick = function() {
     let barrier = "-----------------------------------";
+    texthistory.push(input.value);
 
     const raw = input.value.trim();
     let handled = false;
@@ -427,8 +264,6 @@ button.onclick = function() {
     if (raw === "") {
         return;
     }
-    texthistory.push(raw);
-    historyPos = texthistory.length;
     const colorPattern = /^\([^,]+,\s*[^,]+,\s*[^,]+\)$/;
 
     function isNumeric(val) {
@@ -466,41 +301,34 @@ button.onclick = function() {
         printLine("FOR A LIST OF EXTENSIVE COMMANDS, RUN CMDS");
     }
 
-    if (raw.toLowerCase() === "y") {
-        iscommand = true;
+    if (raw.toLowerCase() === "y"){
+        dailyscramble(getDailyCode());
+        iscommand=true;
+        phase = 2;
         handled = true;
         printLine(raw);
-
-        if (phase === 1) {
-            startGame();
-            printLine(barrier);
-            printLine("MEMORY CORRUPTED. RETURN ALL SYMBOLS TO GREEN TO FIX IT.");
-            printLine("");
-            printLine("WHEN YOU WRITE TO A COORDINATE, EVERYTHING AROUND IT IN A PLUS SIGN CHANGES TOO.");
-            printLine("GREEN>YELLOW>RED>GREEN");
-            printLine("");
-            printLine("GAME STARTED, TRY: WRITE A1");
-        } else if (phase === 2) {
-            printLine("GAME ALREADY STARTED. RUN reset TO RESTART THE BOARD.");
-        } else {
-            printLine("ALREADY SOLVED. COME BACK TOMORROW.");
-        }
-    }
-
-    if (raw.toLowerCase() === "n" && phase === 1) {
-        iscommand = true;
+        printLine(barrier);
+        printLine("MEMORY CORRUPTED. RETURN ALL SYMBOLS TO GREEN TO FIX IT.");
+        printLine("");
+        printLine("WHEN YOU WRITE TO A COORDINATE, EVERYTHING AROUND IT IN A PLUS SIGN CHANGES TOO.");
+        printLine("GREEN>YELLOW>RED>GREEN");
+        printLine("");
+        printLine("GAME STARTED, TRY: WRITE A1");
+    } 
+    if (raw.toLowerCase() === "n"){
+        iscommand=true;
         printLine(raw);
         printLine("RUN 'help' FOR COMMAND HELP. BEGIN? Y/N");
-    }
+    }  
     if (raw.toLowerCase() === "cmds"){
         iscommand =true;
         handled=true;
         printLine(raw);
         printLine(barrier);
         printLine("ONCE THE GAME BEGINS, YOU WILL BE ABLE TO RUN:");
+        printLine("");
         printLine("WRITE A1-D4 TO WRITE TO A COORDINATE.");
         printLine("RESET TO RESET THE BOARD AND YOUR MOVE | UNDO TO UNDO .");
-        printLine("COPY TO COPY YOUR RESULT AFTER YOU SOLVE IT.");
         printLine(barrier);
         printLine("(R, G, B) TO CHANGE BACKGROUND COLOR | HELP FOR HELP | CMDS FOR THIS PAGE.");
         printLine("BEGIN? Y/N");
@@ -510,9 +338,8 @@ button.onclick = function() {
         printLine(raw);
 
         if (!handled) {
-            if (phase === 1) {
-                printLine('PRESS Y TO BEGIN. RUN "help" FOR HELP.');
-            } else {
+            if(phase === 2){
+                input.value = "";
                 runcommand(raw);
             }
         }
