@@ -1,6 +1,9 @@
 
 let input = document.getElementById("input");
 let button = document.getElementById("button");
+let timer = document.getElementById("timer");
+
+
 
 let iscommand = false;
 let phase = 1;
@@ -9,6 +12,36 @@ let writes = 0;
 let history = [];
 let texthistory =[];
 
+let timerstart = null;
+let timerstop = null;
+function updateTimer() {
+    let ms = 0;
+    if (timerstart !== null) {
+        ms = Date.now() - timerstart;  
+    } else if (timerstop !== null) {
+        ms = timerstop;                 
+    }
+    timer.textContent = "TIME: " + formatTime(ms);
+}
+
+function timeron(){
+    if (timerstart === null){
+        timerstart = Date.now();
+        timerstop = null;
+        timerId = setInterval(updateTimer, 250);
+}}
+function timeroff(){
+    if (timerstop === null){
+        timerstop = Date.now()-timerstart;
+        timerstart = null;
+    }
+}
+function formatTime(ms) {
+    const total = Math.floor(ms / 1000);
+    const m = String(Math.floor(total / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return m + ":" + s;
+}
 const grid = [
     [0, 0, 0, 0],
     [0, 0, 0, 0], 
@@ -166,9 +199,16 @@ function checkifsolved(){
                 check+=grid[i][h];
                 if(i==3 && h==3 && check ==0){
                     phase = 3;
+                    timeroff()
+                    printLine("")
                     printLine("MEMORY REPAIRED.");
                     printLine(`WRITES: ${writes}`);
-                    printLine("PAR: 6")
+                    printLine(`TIME: ${formatTime(timerstop)}`);
+                    printLine("PAR: 6");
+                    printLine("");
+                    printLine("'COPY' TO COPY RESULT TO CLIPBOARD");
+                    clipboard = `⚠️🟩\n🟩🔴\nMEMORY REPAIRED\nWRITES: ${writes}   TIME: ${formatTime(timerstop)}\nPAR: 6\nhttps://terminalgame.pages.dev/`
+                    return clipboard;
                 }
             }
         }
@@ -302,6 +342,7 @@ button.onclick = function() {
     }
 
     if (raw.toLowerCase() === "y"){
+        timeron();
         dailyscramble(getDailyCode());
         iscommand=true;
         phase = 2;
@@ -332,6 +373,22 @@ button.onclick = function() {
         printLine(barrier);
         printLine("(R, G, B) TO CHANGE BACKGROUND COLOR | HELP FOR HELP | CMDS FOR THIS PAGE.");
         printLine("BEGIN? Y/N");
+    }
+
+    if (raw.toLowerCase() === "copy" && phase===3){
+        iscommand=true;
+        handled=true;
+
+        printLine(raw)
+        async function copytoclipboard(cliploard){
+            try {
+                navigator.clipboard.writeText(clipboard);
+                printLine("RESULT COPIED TO CLIPBOARD")
+            } catch (err){
+                printLine("FATAL ERROR IN COPYING")
+            }
+        }
+        copytoclipboard();
     }
 
     if (iscommand === false) {
